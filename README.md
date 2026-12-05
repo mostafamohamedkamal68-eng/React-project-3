@@ -1,64 +1,64 @@
 # SHOP.CO — متجر أزياء تجريبي
+ Project overview :
 
-واجهة متجر أزياء فيها صفحة رئيسية، قائمة منتجات، تفاصيل المنتج، سلة، وحجوزات. المشروع يستخدم قائمة منتجات محفوظة محليًا في Zustand؛ مجلد `Api` يحتوي واجهات إدارة محلية لهذه البيانات ولا يتصل هذا المشروع بخادم API خارجي.
+This is a fashion shop called SHOP.CO. It is built with React, TypeScript, and Vite. Visitors can browse products, search and filter the catalog, save favorites add items to the cart,and make demo reservations.
 
-## التقنيات
+ How the app starts :
 
-- React وTypeScript وVite.
-- React Router للصفحات.
-- Zustand مع `persist` لحفظ المنتجات والسلة والمفضلة والحجوزات والطلبات في `localStorage`.
-- TanStack Query (`useQuery`) لقراءة قائمة المنتجات من مخزن Zustand عبر طبقة بيانات محلية.
-- Tailwind CSS v4. أزيلت ملفات CSS المخصصة، ونُقلت قواعد الواجهة إلى كلاسات Tailwind في `src/tailwindStyles.ts`. يحتوي `src/index.css` فقط على استيراد Tailwind.
+1. index.html provides the place where the app appears.
+2. main.tsx starts React loads Tailwind styles and sets up React Query.
+3. App.tsx sets up browser navigation.
+4. Routes.tsx decides which page to show for each address.
 
-## التشغيل
+To start the project from the React-3-project folder double-click start-shop.bat.It installs the required packages if needed and starts the app.
 
-```bash
-npm install
-npm run dev
-```
+ Pages and navigation :
 
-لفحص الأنواع والبناء:
+- / shows the shop homepage and product collections.
+- /products shows the shop and its product list.
+- /products/:id shows a product’s details and lets visitors choose a size and color.
+- /cart shows the cart and the demo checkout.
+- /reservations shows saved reservations and lets visitors cancel them.
+- Any unknown address redirects to the homepage.
 
-```bash
-npm run typecheck
-npm run build
-```
+ Parts of the shop :
 
-## المسارات
+- ShopCoLanding.tsx contains the announcement bar header search, homepage, product collections and footer.
+- ProductsApi.tsx displays the product catalog and supports categories, search, favorites, and product management.
+- ProductDetailsPage.tsx displays product details and lets visitors choose a size, color, and quantity.
+- ProductForm.tsx` is the shared form for adding and editing products.
+- DeleteApi.tsx` removes a product from the local catalog.
+- CartPage.tsx` lets visitors change quantities remove items and place a demo order.
+- ReservationsPage.tsx displays reservations and lets visitors cancel them.
+- CustomersAndFooter.tsx contains customer reviews and a sample newsletter form The form is not connected to an email service.
 
-| المسار | الاستخدام |
-| --- | --- |
-| `/` | الصفحة الرئيسية وأحدث المنتجات |
-| `/products` | قائمة المنتجات |
-| `/products/:id` | تفاصيل قطعة واختيار المقاس واللون |
-| `/cart` | سلة المشتريات وإتمام طلب تجريبي |
-| `/reservations` | عرض الحجوزات وإلغاؤها |
-| أي مسار غير معروف | إعادة توجيه إلى الصفحة الرئيسية |
+ Data and features :
 
-توجد المسارات في `src/componant/Router/Routes.tsx`.
+- useState stores : temporary page information such as search text selected filters product form values and the chosen size and color.
+- Zustand : shares the product list, cart, favorites, reservations and orders across the app.
+- Routes : decide which page appears for each address.
+- useQuery : reads the local product list from Zustand and caches it for five minutes. It does not request products from an external server.
+- useEffect : keeps the React Query cache in sync when products change. It is also used for the customer review carousel.
+- localStorage : saves products, cart items, favorites, reservations and orders after the browser is refreshed.
 
-## Zustand وuseQuery والبيانات
+ Products and APIs :
 
-يُخزن Zustand قائمة المنتجات وبيانات السلة والمفضلة والحجوزات والطلبات. يتيح `persist` حفظ البيانات محليًا، وتوجد دالة ترحيل للمحافظة على المنتجات المخصصة وترتيب البيانات عند ترقية إصدار المخزن.
+The starting product catalog is stored in Zustand.tsx. It contains clothing items such as shirts, jeans, jackets, and accessories.
 
-يقرأ `src/componant/Api/ProductsApi.tsx` المنتجات باستخدام React Query بمفتاح `['shopco-products']`، ويعيد `queryFn` محتوى متجر Zustand المحلي. يزامن `useEffect` بيانات المخزن إلى ذاكرة الاستعلام عند تغيير المنتجات، بما في ذلك عمليات الإضافة والتعديل والحذف. قد تظهر `Loading products...` عند بدء القراءة، ثم تُعرض القائمة. هذه طبقة كاش محلية وليست طلبًا إلى خادم خارجي.
+The components in the Api folder manage products stored in Zustand. Despite the folder name, adding, editing, and deleting products does not send requests to an API server.
 
-عمليات إدارة المنتجات في `AddApi.tsx` و`UpdateApi.tsx` و`DeleteApi.tsx` تغيّر Zustand. تفاصيل المنتج تعتمد `id` من المسار، وتُميّز عناصر السلة باستخدام المنتج والمقاس واللون حتى يمكن إضافة نفس القطعة بأكثر من اختيار.
+useQuery reads the same local product catalog and provides loading and error states. The app is not connected to DummyJSON, JSONPlaceholder, or Strapi.
 
-## useEffect والتحميل
+ Cart and reservations :
 
-- يستخدم `CustomersAndFooter.tsx` `useEffect` لضبط موضع شريط آراء العملاء عند بداية عرضه.
-- يستخدم `ProductsApi.tsx` `useEffect` لمزامنة التغييرات المحلية في قائمة المنتجات مع ذاكرة React Query.
-- تظهر رسالة `Loading...` داخل `index.html` حتى يركّب React، ثم تعرض صفحة المنتجات حالة استعلامها.
+Cart items can include a size and color The app treats different size and color choices as separate items even when they belong to the same product.
 
-## تحديات التنفيذ والحلول
+Visitors can change item quantities and remove items from the cart Completing checkout saves a demo order in the browser and clears the cart It does not collect payment or send an order to a real store.
 
-1. **فصل بيانات الصفحة عن العرض:** جُمعت بيانات المتجر وأفعاله في Zustand، وتُستخدم selectors في صفحات المتجر والتفاصيل والسلة والحجوزات.
-2. **المقاس واللون في السلة:** لا يكفي معرّف المنتج وحده لتمييز اختيارين مختلفين. لذلك يُكوّن المخزن معرّف عنصر السلة من المنتج والمقاس واللون.
-3. **الحفاظ على بيانات المتصفح عبر تحديثات المخزن:** توجد نسخة محفوظة وإصدار وترحيل للبيانات، بحيث تُدمج المنتجات المحفوظة المخصصة مع المنتجات الأساسية بدل فقدانها.
-4. **إضافة useQuery لمصدر محلي:** لا يوجد خادم خارجي في هذا المشروع، لذلك يقرأ `queryFn` Zustand ويُحدّث `useEffect` الكاش عند تغيّر القائمة. يوضح ذلك نمط القراءة والكاش دون اختلاق اتصال شبكي.
-5. **تحويل CSS وJavaScript:** حُذفت ملفات CSS القديمة بعد نقل قواعد الواجهة إلى Tailwind، وتحولت ملفات React إلى `.tsx` والمنطق إلى `.ts`. يعرّف `src/types.ts` أنواع المنتجات والسلة والحجوزات والطلبات، ويفحص أمر البناء TypeScript قبل تشغيل Vite.
+Visitors can also reserve a product with a chosen size, color and quantity Reservations are saved in the browser and can be canceled later They do not reserve real inventory.
 
-## حدود المشروع
+ Design and project limits :
 
-إتمام الطلب هنا تجريبي ولا يجمع دفعة مالية. المنتجات والتغييرات محفوظة محليًا في المتصفح، وليست متزامنة مع قاعدة بيانات بعيدة.
+The design uses Tailwind CSS v4 index.css loads Tailwind and tailwindStyles.ts contains additional styling classes.
+
+Product and order data stays in the browser The project does not use a remote database or process real payments.
